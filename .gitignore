@@ -1,0 +1,7 @@
+# Secrets and local data – never commit
+includes/config.php
+data/*
+!data/.htaccess
+!data/.gitkeep
+.DS_Store
+node_modules/

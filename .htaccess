@@ -1,0 +1,21 @@
+# RM Scorecard – Apache / Hostinger (LiteSpeed) rules
+Options -Indexes
+DirectoryIndex index.html index.php
+
+# Never serve these files directly
+<FilesMatch "(^\.|\.(sqlite|sqlite3|db|log|md|sample\.php)$|^composer\.(json|lock)$)">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "same-origin"
+</IfModule>
+
+# Force HTTPS (Hostinger provides free SSL – enable it in hPanel first)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
