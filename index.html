@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Ownership &amp; Performance Scorecard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 text-slate-900 font-sans selection:bg-brand-orange selection:text-white">
+
+  <!-- Header & progress -->
+  <header class="sticky top-0 z-40 bg-brand-teal text-white border-b border-white/10 shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="logo-text" class="w-9 h-9 rounded-lg bg-brand-orange flex items-center justify-center font-extrabold text-white text-sm tracking-tight shadow-sm shrink-0">RM</div>
+        <div class="min-w-0">
+          <p id="app-kicker" class="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-orange leading-none truncate">&nbsp;</p>
+          <h1 id="app-title" class="text-sm sm:text-base font-bold leading-tight tracking-tight mt-1 truncate">&nbsp;</h1>
+        </div>
+      </div>
+      <div id="header-progress-badge" class="hidden text-xs font-bold bg-brand-tealLight border border-white/15 px-3 py-1 rounded-full text-slate-100 shrink-0">
+        <span id="answered-count">0</span> / <span id="question-total">0</span>
+      </div>
+    </div>
+    <div id="progress-container" class="hidden w-full h-1 bg-brand-tealLight overflow-hidden">
+      <div id="progress-bar" class="h-full bg-brand-orange transition-all duration-300 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20">
+
+    <!-- Loading -->
+    <section id="view-loading" class="py-24 flex flex-col items-center gap-3 text-slate-500">
+      <div class="w-8 h-8 rounded-full border-4 border-slate-200 border-t-brand-orange animate-spin"></div>
+      <p class="text-sm font-medium">Loading assessment…</p>
+    </section>
+
+    <!-- Closed / invalid link / error -->
+    <section id="view-message" class="hidden fade-in">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-brand-orangeSoft text-brand-orange flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" /></svg>
+        </div>
+        <h2 id="message-title" class="text-lg font-extrabold text-brand-teal">Assessment unavailable</h2>
+        <p id="message-text" class="text-sm text-slate-600 leading-relaxed"></p>
+        <button type="button" id="message-retry" class="hidden mt-2 px-5 py-2.5 rounded-xl bg-brand-teal text-white text-sm font-bold">Try again</button>
+      </div>
+    </section>
+
+    <!-- Questions -->
+    <section id="view-quiz" class="hidden fade-in space-y-6">
+      <div id="questions-container" class="space-y-4"></div>
+
+      <div id="validation-banner" class="hidden bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 text-sm flex items-start gap-3" role="alert">
+        <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+        <div>
+          <p class="font-bold">All questions are mandatory</p>
+          <p id="validation-detail" class="text-xs text-red-700 mt-0.5"></p>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button type="button" id="submit-btn"
+          class="w-full py-4 px-6 rounded-xl bg-brand-teal hover:bg-brand-tealLight active:scale-[0.99] text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+          <span id="submit-label">Generate Executive Scorecard</span>
+          <svg class="w-5 h-5 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="view-results" class="hidden fade-in space-y-5">
+
+      <div class="bg-brand-teal text-white rounded-2xl p-6 sm:p-7 shadow-md border border-brand-tealLight relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-14 w-48 h-48 rounded-full bg-brand-orange/15 blur-2xl pointer-events-none" data-html2canvas-ignore="true"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p id="result-kicker" class="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-orange">Diagnostic Report</p>
+            <p id="result-identity" class="text-base sm:text-lg font-bold text-white mt-1 leading-tight break-words"></p>
+            <p id="result-date" class="text-[11px] text-slate-300 mt-0.5"></p>
+            <div id="tier-badge" class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide shadow-sm"></div>
+          </div>
+          <div id="gauge-wrap" class="flex items-center gap-3 bg-white/5 border border-white/15 rounded-2xl p-3 self-start sm:self-auto shrink-0">
+            <div class="relative w-16 h-16 flex items-center justify-center">
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="27" stroke="rgba(255,255,255,0.15)" stroke-width="6" fill="none" />
+                <circle id="score-ring" cx="32" cy="32" r="27" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"
+                  stroke-dasharray="169.65" stroke-dashoffset="169.65" class="text-brand-orange transition-all duration-1000 ease-out" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="total-score" class="text-lg font-extrabold leading-none text-white">0</span>
+                <span id="max-score" class="text-[10px] font-semibold text-slate-300">/ 0</span>
+              </div>
+            </div>
+            <div class="pr-1">
+              <div id="score-percent" class="text-base font-extrabold text-white leading-tight">0%</div>
+              <div id="score-label" class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Ownership Index</div>
+            </div>
+          </div>
+        </div>
+        <h2 id="tier-headline" class="text-lg sm:text-xl font-extrabold mt-4 leading-snug"></h2>
+        <p id="tier-description" class="text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+      </div>
+
+      <div id="pillars-card" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h3 id="pillars-title" class="text-base font-bold text-brand-teal"></h3>
+          <p id="pillars-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <div id="pillars-list" class="space-y-4"></div>
+      </div>
+
+      <div id="fixes-card" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-orange"></span>
+            <h3 id="fixes-title" class="text-base font-bold text-brand-teal"></h3>
+          </div>
+          <p id="fixes-subtitle" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+        <div id="fixes-list" class="space-y-3.5"></div>
+      </div>
+
+      <div id="commitment-card" class="bg-brand-tealSurface border border-brand-teal/15 rounded-2xl p-5 sm:p-6 space-y-3.5">
+        <div>
+          <span id="commitment-kicker" class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-orange"></span>
+          <h3 id="commitment-title" class="text-base font-bold text-brand-teal mt-0.5"></h3>
+          <p id="commitment-subtitle" class="text-xs text-slate-600 mt-1"></p>
+        </div>
+        <div id="habit-presets" class="space-y-2"></div>
+        <div id="custom-habit-wrapper">
+          <label for="custom-habit" id="custom-habit-label" class="block text-[11px] font-semibold text-slate-600 mb-1"></label>
+          <input type="text" id="custom-habit" maxlength="300" placeholder="Type your specific daily standard..."
+            class="w-full px-3.5 py-2.5 text-xs bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition" />
+        </div>
+      </div>
+
+      <div id="copy-toast" data-html2canvas-ignore="true" class="hidden bg-emerald-600 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-md flex items-center justify-between">
+        <span>Summary copied! Ready to paste into WhatsApp or Manager Chat.</span>
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+      </div>
+
+      <div id="result-actions" class="space-y-3 pt-1" data-html2canvas-ignore="true">
+        <button type="button" id="download-report-btn"
+          class="w-full py-4 px-6 rounded-xl bg-brand-teal hover:bg-brand-tealLight active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-wait">
+          <svg class="w-5 h-5 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+          <span id="download-report-label">Download Report (PDF)</span>
+        </button>
+        <button type="button" id="copy-summary-btn"
+          class="w-full py-4 px-6 rounded-xl bg-brand-orange hover:bg-brand-orangeHover active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-brand-orange/20 transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
+          <span>Copy Summary for Manager / WhatsApp</span>
+        </button>
+        <button type="button" id="retake-btn"
+          class="w-full py-3.5 px-6 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-brand-teal font-bold text-sm transition">
+          Retake Assessment
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mandatory full-name pop-up -->
+  <div id="name-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
+    <div id="name-modal-backdrop" class="absolute inset-0 bg-slate-900/60"></div>
+    <form id="name-form" novalidate class="fade-in relative w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-orange">Almost Done</p>
+        <h3 id="name-modal-title" class="text-lg font-extrabold text-brand-teal mt-0.5">Enter your full name</h3>
+        <p id="name-modal-help" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div>
+        <label for="full-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-red-600">*</span></label>
+        <input type="text" id="full-name" autocomplete="name" maxlength="60" placeholder="e.g., Rohan Mehta"
+          class="w-full px-3.5 py-3 text-sm rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition" />
+        <p id="full-name-error" class="hidden text-xs font-semibold text-red-600 mt-1.5">Please enter your full name to continue.</p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" id="name-cancel-btn" class="flex-1 py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-bold text-sm transition">Back</button>
+        <button type="submit" id="name-submit-btn"
+          class="flex-[2] py-3 px-4 rounded-xl bg-brand-orange hover:bg-brand-orangeHover active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-brand-orange/20 transition disabled:opacity-60 disabled:cursor-wait">
+          View My Scorecard
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script src="assets/vendor/html2canvas.min.js" defer></script>
+  <script src="assets/vendor/jspdf.umd.min.js" defer></script>
+  <script src="assets/js/common.js" defer></script>
+  <script src="assets/js/form.js" defer></script>
+</body>
+</html>
